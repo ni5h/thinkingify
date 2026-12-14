@@ -16,12 +16,19 @@ its own later with no rewrite (see the [architecture review](../)).
 ```bash
 cd bookaroo
 npm install      # first time only
-npm start        # serves at http://localhost:4200
+npm start        # starts the server (8100) and the app at http://localhost:4200
 npm run build    # production build → dist/bookaroo
 ```
 
-Requires Node 20+. No backend, no database, no accounts yet — all data lives in
-`src/app/core/books.service.ts` for now.
+Requires Node 20+, plus a one-time server setup (see
+[`server/README.md`](./server/README.md)). The app sends `/api` calls through
+`proxy.conf.json` to the server, so only port 4200 needs forwarding.
+
+Books and swaps are saved in whichever database `server/.env` points to. To use
+the local one without editing that file, set `BOOKAROO_DATABASE_URL` first.
+
+**There is no real sign-in yet**, only pretend students (practice mode). Don't put
+this online for real children until that's replaced.
 
 ## How it's built
 
@@ -30,20 +37,23 @@ routes, the Thinkingify design tokens:
 
 ```
 bookaroo/
+  scripts/start.sh            # what `npm start` runs: server + app together
+  server/                     # FastAPI + Postgres; has the final say on every rule
   src/app/
-    app.component.ts          # the frame: header + footer + <router-outlet>
-    app.routes.ts             # one route today (home); add screens here
+    app.routes.ts             # every screen; unfinished ones show Coming Soon
+    layout/                   # the frame: menu, activity panel, banners
+    features/                 # one folder per screen
+    shared/                   # book covers, cards, avatars
     core/
-      book.model.ts           # the shape of a Book
-      books.service.ts        # holds the books (signal) + add(); starter data
-    features/home/
-      home.component.ts       # the home screen: hero + add-a-book form + shelf
+      models/                 # the shapes of a Book, Student, Swap...
+      domain/                 # swap rules and badges
+      data/                   # what screens can ask for (repositories)
+      data/http/              # how the answers are fetched from the server
   tailwind.config.js          # same palette as ui/tailwind.config.js; keep them in step
 ```
 
-Everything a kid edits is commented in plain language. Data access is behind
-`BooksService` so swapping the in-memory list for a real backend later touches
-one file, not the screens.
+Everything a kid edits is commented in plain language. Screens only talk to the
+repositories in `core/data/`, never to the server directly.
 
 ## How Neo and Claude work together
 
@@ -61,5 +71,5 @@ Independently deployable, per the architecture review:
 3. Add a custom domain such as `bookaroo.thinkingify.com` (DNS in the review).
    TLS is automatic.
 
-No shared backend, no Supabase, no SSO is wired in yet — those switch on only
-when Neo's experiment grows into something other kids will use.
+The server has to be hosted too, and the site must send `/api` to it. Real
+sign-in and parent consent come first: practice mode must stay off in production.

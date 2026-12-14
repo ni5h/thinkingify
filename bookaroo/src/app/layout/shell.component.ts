@@ -1,8 +1,12 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { ChangesService } from '../core/data/changes.service';
 import { ActivityPanelComponent } from './activity-panel.component';
 import { PracticeBannerComponent } from './practice-banner.component';
 import { SidebarComponent } from './sidebar.component';
+
+// How often to check if another student did something, in milliseconds.
+const LOOK_AGAIN_EVERY = 30_000;
 
 // 🏠 The frame of the whole app: the menu on the left, the page in the middle,
 // and the activity panel on the right. <router-outlet> is the magic spot in the
@@ -70,4 +74,19 @@ import { SidebarComponent } from './sidebar.component';
 export default class ShellComponent {
   // Is the phone menu open right now?
   readonly menuOpen = signal(false);
+
+  constructor() {
+    // Another student might ask for a swap while you're looking at a page, so
+    // look again now and then. Don't bother while this tab is hidden.
+    const changes = inject(ChangesService);
+    const lookAgain = () => {
+      if (!document.hidden) changes.changed();
+    };
+    const timer = setInterval(lookAgain, LOOK_AGAIN_EVERY);
+    document.addEventListener('visibilitychange', lookAgain);
+    inject(DestroyRef).onDestroy(() => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', lookAgain);
+    });
+  }
 }

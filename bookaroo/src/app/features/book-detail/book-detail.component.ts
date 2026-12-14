@@ -47,6 +47,9 @@ import { RequestExchangeComponent } from './request-exchange.component';
             <p class="mt-5 rounded-xl bg-moss-tint px-4 py-3 text-sm text-moss-dark">This book isn't up for a swap right now.</p>
             <button type="button" class="mt-3 block text-sm font-semibold text-moss hover:underline" (click)="toggleWish(o)">{{ wished() ? '💙 On your wishlist (remove)' : '💙 Add to Wishlist' }}</button>
           }
+          @if (wishProblem()) {
+            <p class="mt-2 text-sm text-moss-dark" role="status">{{ wishProblem() }}</p>
+          }
         </div>
       </article>
     } @else if (loaded()) {
@@ -64,6 +67,8 @@ export default class BookDetailComponent {
   readonly offer = signal<BookOnOffer | null>(null);
   readonly loaded = signal(false);
   readonly wished = signal(false);
+  readonly wishProblem = signal('');
+  private busy = false;
   private readonly wishlist = inject(WishlistRepository);
   readonly isMine = computed(() => this.offer()?.owner.id === this.session.current()?.id);
   readonly statusWords = computed(() => (this.offer()?.listing.status === 'available' ? 'Available' : 'Not available right now'));
@@ -74,22 +79,20 @@ export default class BookDetailComponent {
     inject(ActivatedRoute).paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       books.getOffer(params.get('id') ?? '').then((found) => {
         this.offer.set(found);
+        this.wishProblem.set('');
         this.loaded.set(true);
-        const me = this.session.current();
-        if (found && me) this.wishlist.has(me.id, found.book.id).then((yes) => this.wished.set(yes));
+        if (found) this.wishlist.has(found.book.id).then((yes) => this.wished.set(yes));
       });
     });
   }
 
   async toggleWish(o: BookOnOffer): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    if (this.wished()) {
-      await this.wishlist.remove(me.id, o.book.id);
-      this.wished.set(false);
-    } else {
-      const result = await this.wishlist.add(me.id, o.book.id);
-      this.wished.set(result.ok);
-    }
+    if (this.busy) return; // ignore a second click while the first is working
+    this.busy = true;
+    const wasWished = this.wished();
+    const result = await (wasWished ? this.wishlist.remove(o.book.id) : this.wishlist.add(o.book.id));
+    if (result.ok) this.wished.set(!wasWished);
+    this.wishProblem.set(result.ok ? '' : result.message);
+    this.busy = false;
   }
 }

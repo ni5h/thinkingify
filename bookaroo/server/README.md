@@ -82,4 +82,6 @@ computer, but the data now sits in a shared, hosted database.
   simultaneous clicks take turns. The final confirmation moves both books in the
   same transaction. Covered by `tests/test_swaps.py` and `tests/test_me.py`,
   including race tests.
-- Step 3: switch the Angular app's repositories from mock to HTTP.
+- Step 3 (done): the Angular app uses this server for everything. `npm start` in
+  `bookaroo/` runs both.
+- Next: real sign-in to replace practice mode.

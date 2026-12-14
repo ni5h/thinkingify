@@ -73,12 +73,13 @@ export default class WishlistComponent {
   readonly results = signal<Book[]>([]);
   readonly message = signal('');
   readonly wishes = signal<WishView[]>([]);
+  private busy = false;
 
   constructor() {
     effect(() => {
       this.wishlist.changes();
       const me = this.session.current();
-      if (me) untracked(() => this.wishlist.list(me.id).then((list) => this.wishes.set(list)));
+      if (me) untracked(() => this.wishlist.list().then((list) => this.wishes.set(list)));
     });
   }
 
@@ -94,9 +95,10 @@ export default class WishlistComponent {
   }
 
   async add(book: Book): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    const result = await this.wishlist.add(me.id, book.id);
+    if (this.busy) return; // ignore a second click while the first is working
+    this.busy = true;
+    const result = await this.wishlist.add(book.id);
+    this.busy = false;
     if (result.ok) {
       this.message.set(`${book.title} is on your wishlist! 💙`);
       this.results.set([]);
@@ -107,9 +109,7 @@ export default class WishlistComponent {
   }
 
   async remove(wish: WishView): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    await this.wishlist.remove(me.id, wish.book.id);
-    this.message.set(`${wish.book.title} is off your wishlist.`);
+    const result = await this.wishlist.remove(wish.book.id);
+    this.message.set(result.ok ? `${wish.book.title} is off your wishlist.` : result.message);
   }
 }

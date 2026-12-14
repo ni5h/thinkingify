@@ -1,5 +1,5 @@
 import { Book } from './book.model';
-import { Student } from './student.model';
+import { PublicStudent } from './student.model';
 
 // The steps a swap can be on.
 export type ExchangeStatus =
@@ -31,8 +31,8 @@ export interface ExchangeView {
   exchange: Exchange;
   requestedBook: Book;
   offeredBook: Book;
-  requester: Student;
-  owner: Student;
+  requester: PublicStudent;
+  owner: PublicStudent;
 }
 
 export interface BookarooNotification {
@@ -43,6 +43,6 @@ export interface BookarooNotification {
 }
 
 export interface LeaderboardRow {
-  student: Student;
+  student: PublicStudent;
   swaps: number;
 }

@@ -1,4 +1,4 @@
-import { Student } from './student.model';
+import { PublicStudent } from './student.model';
 
 // The shelves in the school library. Add a word here to make a new category.
 export const CATEGORIES = ['Adventure', 'Fantasy', 'Mystery', 'Funny', 'Animals', 'Science', 'Real Life'] as const;
@@ -29,5 +29,5 @@ export interface Listing {
 export interface BookOnOffer {
   listing: Listing;
   book: Book;
-  owner: Student;
+  owner: PublicStudent;
 }

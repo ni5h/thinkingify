@@ -55,7 +55,7 @@ export default class ExchangesComponent {
     effect(() => {
       this.exchanges.changes();
       const me = this.session.current();
-      if (me) untracked(() => this.exchanges.listForStudent(me.id).then((list) => this.views.set([...list])));
+      if (me) untracked(() => this.exchanges.listMine().then((list) => this.views.set([...list])));
     });
   }
 

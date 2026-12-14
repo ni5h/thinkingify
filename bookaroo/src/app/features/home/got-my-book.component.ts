@@ -63,7 +63,7 @@ export class GotMyBookComponent {
     effect(() => {
       this.exchanges.changes();
       const me = this.session.current();
-      if (me) untracked(() => this.exchanges.listForStudent(me.id).then((list) => this.views.set([...list])));
+      if (me) untracked(() => this.exchanges.listMine().then((list) => this.views.set([...list])));
     });
   }
 
@@ -79,7 +79,7 @@ export class GotMyBookComponent {
     this.asking.set(null);
     const otherAlreadyConfirmed = view.exchange.confirmedBy.length === 1;
     const name = this.otherStudent(view).name;
-    const result = await this.exchanges.act(view.exchange.id, this.myId(), 'confirm');
+    const result = await this.exchanges.act(view.exchange.id, 'confirm');
     if (!result.ok) {
       this.message.set(result.message);
     } else if (otherAlreadyConfirmed) {
