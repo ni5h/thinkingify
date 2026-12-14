@@ -1,80 +1,76 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { BooksService } from '../../core/books.service';
+import { Router, RouterLink } from '@angular/router';
+import { BooksRepository } from '../../core/data/books.repository';
+import { WishlistRepository } from '../../core/data/wishlist.repository';
+import { BookOnOffer, CATEGORIES } from '../../core/models/book.model';
+import { SessionService } from '../../core/session/session.service';
+import { BookCarouselComponent } from '../../shared/book-carousel.component';
+import { GotMyBookComponent } from './got-my-book.component';
 
-// The home screen: a welcome, the shelf of books kids are offering, and a
-// little form to add your own. A "component" is one screen (or one piece of a
-// screen). It asks the BooksService for the books and shows them.
+// The home screen: a hello, a search box, and rows of books to explore.
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, RouterLink, BookCarouselComponent, GotMyBookComponent],
   template: `
-    <!-- Welcome -->
-    <section class="pt-10 pb-6 text-center">
-      <h1 class="font-display text-3xl sm:text-4xl text-ink">Trade books with friends</h1>
-      <p class="text-muted mt-2 max-w-md mx-auto">Finished a book? Offer it here and swap it for one you haven't read yet.</p>
+    <section class="pt-8">
+      <h1 class="font-display text-3xl text-ink sm:text-4xl">Hello, {{ session.current()?.name }}!</h1>
+      <p class="mt-1 text-muted">What book would you like to discover today?</p>
+
+      <form class="mt-4 flex flex-wrap gap-2" (ngSubmit)="search()">
+        <input class="min-w-0 flex-1 basis-56 rounded-xl border border-cloud bg-white px-3 py-2.5 focus:border-moss focus:outline-none" name="q" placeholder="Search by book title or author" aria-label="Search books" [(ngModel)]="query" />
+        <button type="submit" class="rounded-xl bg-moss px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-moss-dark">Search</button>
+        <a routerLink="/add-book" class="rounded-xl border border-moss bg-white px-5 py-2.5 text-sm font-medium text-moss transition hover:bg-moss-tint">➕ Quick Add</a>
+      </form>
     </section>
 
-    <!-- Add a book -->
-    <section class="rounded-2xl border border-cloud bg-white shadow-sm p-5 mb-8">
-      <h2 class="font-display text-lg text-ink mb-3">Offer a book</h2>
-      <div class="grid gap-3 sm:grid-cols-2">
-        <input class="rounded-xl border border-cloud bg-paper px-3 py-2.5 focus:outline-none focus:border-moss" placeholder="Book title" [(ngModel)]="title" />
-        <input class="rounded-xl border border-cloud bg-paper px-3 py-2.5 focus:outline-none focus:border-moss" placeholder="Author" [(ngModel)]="author" />
-        <input class="rounded-xl border border-cloud bg-paper px-3 py-2.5 focus:outline-none focus:border-moss" placeholder="Your name" [(ngModel)]="owner" />
-        <input class="rounded-xl border border-cloud bg-paper px-3 py-2.5 focus:outline-none focus:border-moss" placeholder="Swap it for…" [(ngModel)]="swapFor" />
-        <input class="rounded-xl border border-cloud bg-paper px-3 py-2.5 focus:outline-none focus:border-moss sm:col-span-2" placeholder="Pick a cover emoji (like 🐉 or ⚽)" [(ngModel)]="emoji" />
+    <app-got-my-book />
+
+    <section class="mt-6" aria-label="Explore by categories">
+      <h2 class="font-display text-xl text-ink">Explore by Categories</h2>
+      <div class="mt-3 flex flex-wrap gap-2">
+        @for (category of categories; track category) {
+          <a routerLink="/discover" [queryParams]="{ category }" class="rounded-full bg-moss-tint px-4 py-1.5 text-sm text-moss-dark transition hover:bg-cloud">{{ category }}</a>
+        }
       </div>
-      <button
-        class="mt-4 rounded-xl bg-spine px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:brightness-95 disabled:opacity-50 transition"
-        [disabled]="!title().trim() || !owner().trim()"
-        (click)="addBook()">
-        Add to the shelf
-      </button>
     </section>
 
-    <!-- The shelf -->
-    <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      @for (book of books.all(); track book.id) {
-        <article class="rounded-2xl border border-cloud bg-white shadow-sm p-5 transition hover:-translate-y-1 hover:shadow-md">
-          <div class="text-5xl text-center leading-none">{{ book.emoji || '📘' }}</div>
-          <h3 class="font-display text-lg text-ink mt-3">{{ book.title }}</h3>
-          <p class="text-sm text-muted">by {{ book.author || 'unknown' }}</p>
-          <p class="text-xs font-mono text-muted mt-1">offered by {{ book.owner }}</p>
-          <p class="mt-3 rounded-xl bg-spine-tint px-3 py-2 text-sm">
-            Swap for: <b class="text-moss-dark">{{ book.swapFor || 'anything good' }}</b>
-          </p>
-        </article>
-      } @empty {
-        <p class="text-muted col-span-full text-center py-8">No books yet — add the first one above!</p>
-      }
-    </section>
+    <app-book-carousel heading="Recently Added Books" [offers]="offers()" />
+    <app-book-carousel heading="Popular Books in My School" [offers]="popular()" />
+    <app-book-carousel heading="Books Recommended for Me" [offers]="recommended()" />
+
+    <app-book-carousel heading="My Wishlist" [offers]="wishOffers()" emptyText="When someone offers a book from your wishlist, it will show up here." />
+    <a routerLink="/wishlist" class="mt-1 inline-block text-sm font-semibold text-moss hover:underline">Go to My Wishlist</a>
   `,
 })
 export default class HomeComponent {
-  readonly books = inject(BooksService);
+  readonly session = inject(SessionService);
+  private readonly books = inject(BooksRepository);
+  private readonly router = inject(Router);
 
-  // The words currently typed into the form.
-  readonly title = signal('');
-  readonly author = signal('');
-  readonly owner = signal('');
-  readonly swapFor = signal('');
-  readonly emoji = signal('');
+  readonly categories = CATEGORIES;
+  readonly query = signal('');
+  readonly offers = signal<BookOnOffer[]>([]);
+  readonly popular = signal<BookOnOffer[]>([]);
+  readonly wishOffers = signal<BookOnOffer[]>([]);
 
-  addBook(): void {
-    this.books.add({
-      title: this.title().trim(),
-      author: this.author().trim(),
-      owner: this.owner().trim(),
-      swapFor: this.swapFor().trim(),
-      emoji: this.emoji().trim(),
-    });
-    // Clear the form for the next book.
-    this.title.set('');
-    this.author.set('');
-    this.owner.set('');
-    this.swapFor.set('');
-    this.emoji.set('');
+  // Books from other students, in the categories of the books you own first.
+  readonly recommended = computed(() => {
+    const me = this.session.current()?.id;
+    const mine = new Set(this.offers().filter((o) => o.owner.id === me).map((o) => o.book.category));
+    const others = this.offers().filter((o) => o.owner.id !== me);
+    return [...others].sort((a, b) => Number(mine.has(b.book.category)) - Number(mine.has(a.book.category)));
+  });
+
+  constructor() {
+    this.books.listOffers().then((list) => this.offers.set(list));
+    this.books.listPopular().then((list) => this.popular.set(list));
+    const me = this.session.current();
+    if (me) inject(WishlistRepository).list(me.id).then((wishes) => this.wishOffers.set(wishes.flatMap((w) => w.offers)));
+  }
+
+  search(): void {
+    this.router.navigate(['/discover'], { queryParams: { q: this.query().trim() || null } });
   }
 }
