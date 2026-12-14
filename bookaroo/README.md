@@ -38,7 +38,7 @@ bookaroo/
       books.service.ts        # holds the books (signal) + add(); starter data
     features/home/
       home.component.ts       # the home screen: hero + add-a-book form + shelf
-  tailwind.config.js          # shared Thinkingify palette + the book 'spine' accent
+  tailwind.config.js          # same palette as ui/tailwind.config.js; keep them in step
 ```
 
 Everything a kid edits is commented in plain language. Data access is behind

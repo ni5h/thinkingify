@@ -4,3 +4,9 @@
 /.angular
 /out-tsc
 *.log
+
+# Bookaroo server (Python)
+/server/.venv
+__pycache__/
+/server/.env
+/server/.pytest_cache

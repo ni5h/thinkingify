@@ -1,24 +1,23 @@
 /** @type {import('tailwindcss').Config} */
-// Same design tokens as the main Thinkingify app, so Neo's product looks and
-// feels like part of the family. Change these to make the book community
-// its own thing — that's a real product-design decision.
+// 🎨 Bookaroo's paint box! Every colour in the app comes from this list.
+// Bookaroo and Thinkingify are one family, so these match ui/tailwind.config.js.
+// If a colour changes there, change it here too.
 module.exports = {
   content: ['./src/**/*.{html,ts}'],
   theme: {
     extend: {
       colors: {
-        ink: '#16213B',
-        paper: '#EDF1F5',
-        cloud: '#D5DCE6',
+        ink: '#16213B',        // dark navy, for words
+        paper: '#EDF1F5',      // pale grey-blue, for the page behind everything
+        cloud: '#D5DCE6',      // soft grey, for thin lines around boxes
         'cloud-soft': '#E3E8EF',
+        amber: '#F5C26B',      // golden yellow, for little highlights
+        muted: '#56627A',      // grey-blue, for quieter words
+        navy: '#16213B',
+        // The main colour: Thinkingify's teal green.
         moss: '#14746F',
         'moss-dark': '#0E5652',
-        amber: '#F5C26B',
-        muted: '#56627A',
-        navy: '#16213B',
-        // The book community's own accent — a warm book-spine coral.
-        spine: '#E8743B',
-        'spine-tint': '#FBE6DB',
+        'moss-tint': '#DDF1EE',
       },
       fontFamily: {
         display: ['Bricolage Grotesque', 'sans-serif'],
