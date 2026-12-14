@@ -68,10 +68,13 @@ async def close_requests_for(
 
 
 async def announce_listed(db: AsyncSession, listing: Listing) -> None:
-    """💙 When an owner chooses to offer a book, tell EVERY student who wished for it. No queue."""
+    """💙 When an owner chooses to offer a book, tell EVERY student at their
+    school who wished for it. No queue."""
     title = await title_of(db, listing)
+    owner = await db.get(Student, listing.owner_id)
     wishers = await db.execute(
-        select(WishlistItem.student_id).where(WishlistItem.book_id == listing.book_id, WishlistItem.student_id != listing.owner_id)
+        select(WishlistItem.student_id).join(Student, Student.id == WishlistItem.student_id)
+        .where(WishlistItem.book_id == listing.book_id, Student.id != owner.id, Student.school == owner.school)
     )
     for student_id in wishers.scalars():
         notify(db, student_id, f"Good news! {title} from your wishlist is now up for a swap.")

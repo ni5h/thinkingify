@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { ChangesService } from '../core/data/changes.service';
+import { SessionService } from '../core/session/session.service';
 import { ActivityPanelComponent } from './activity-panel.component';
 import { PracticeBannerComponent } from './practice-banner.component';
 import { SidebarComponent } from './sidebar.component';
@@ -53,7 +54,9 @@ const LOOK_AGAIN_EVERY = 30_000;
 
     <div class="flex">
       <!-- Left column: the menu, on big screens -->
-      <aside class="sticky top-8 hidden h-[calc(100vh-2rem)] w-60 shrink-0 overflow-y-auto border-r border-cloud bg-paper lg:block">
+      <aside
+        class="sticky hidden w-60 shrink-0 overflow-y-auto border-r border-cloud bg-paper lg:block"
+        [class]="session.practising() ? 'top-8 h-[calc(100vh-2rem)]' : 'top-0 h-screen'">
         <app-sidebar />
       </aside>
 
@@ -72,6 +75,8 @@ const LOOK_AGAIN_EVERY = 30_000;
   `,
 })
 export default class ShellComponent {
+  readonly session = inject(SessionService);
+
   // Is the phone menu open right now?
   readonly menuOpen = signal(false);
 

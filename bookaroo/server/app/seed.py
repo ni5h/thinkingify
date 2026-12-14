@@ -8,10 +8,10 @@ All these students are made up, so no real kid's information is ever stored.
 import asyncio
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import SCHEMA, Book, Exchange, Listing, Student, WishlistItem
+from app.models import SCHEMA, Book, Exchange, Listing, Parent, School, Student, WishlistItem
 
 SCHOOL = "Maple Tree School"
 
@@ -74,8 +74,10 @@ WISHES = [("s2", "b1"), ("s5", "b1"), ("s4", "b3"), ("s3", "b3"), ("s4", "b18"),
 
 async def reset_and_seed(session: AsyncSession) -> None:
     # Only ever wipes Bookaroo's own schema.
-    await session.execute(text(f"TRUNCATE {SCHEMA}.students, {SCHEMA}.books RESTART IDENTITY CASCADE"))
+    await session.execute(text(f"TRUNCATE {SCHEMA}.schools, {SCHEMA}.parents, {SCHEMA}.students, {SCHEMA}.books RESTART IDENTITY CASCADE"))
 
+    session.add(School(name=SCHOOL, is_practice=True))
+    await session.flush()
     session.add_all(
         Student(id=i, name=n, school=SCHOOL, class_name=c, section=s, avatar=a, status=st)
         for i, n, c, s, a, st in STUDENTS
@@ -109,6 +111,9 @@ async def main() -> None:
     from app.db import SessionLocal, engine
 
     async with SessionLocal() as session:
+        # Never wipe real families' books and swaps by accident.
+        if await session.scalar(select(func.count()).select_from(Parent)):
+            raise SystemExit("Stopped: real parents have signed up in this database, and this would delete everything.")
         await reset_and_seed(session)
     await engine.dispose()
     print("Bookaroo's database is filled with pretend students and books! 🎉")

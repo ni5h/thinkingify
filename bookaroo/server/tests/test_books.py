@@ -8,7 +8,7 @@ async def test_health(client):
 
 
 async def test_offers_are_available_books_newest_first(client):
-    r = await client.get("/api/books/offers")
+    r = await client.get("/api/books/offers", headers=as_student("s1"))
     offers = r.json()
     assert r.status_code == 200
     assert len(offers) == 12  # 18 copies on the shelf, 6 reserved in the starting swaps
@@ -17,7 +17,7 @@ async def test_offers_are_available_books_newest_first(client):
 
 
 async def test_offer_shape_matches_the_app_and_hides_private_details(client):
-    offer = (await client.get("/api/books/offers")).json()[0]
+    offer = (await client.get("/api/books/offers", headers=as_student("s1"))).json()[0]
     assert set(offer) == {"listing", "book", "owner"}
     assert {"bookId", "ownerId", "status"} <= set(offer["listing"])
     assert offer["owner"]["className"] == "4"
@@ -25,23 +25,23 @@ async def test_offer_shape_matches_the_app_and_hides_private_details(client):
 
 
 async def test_popular_is_most_wanted_first(client):
-    popular = (await client.get("/api/books/popular")).json()
+    popular = (await client.get("/api/books/popular", headers=as_student("s1"))).json()
     ids = [o["book"]["id"] for o in popular]
     assert set(ids[:3]) == {"b1", "b3", "b18"}  # each wished for by two students
     assert set(ids) <= {"b1", "b3", "b18", "b20", "b5", "b23"}
 
 
 async def test_get_one_offer(client):
-    r = await client.get("/api/books/offers/l1")
+    r = await client.get("/api/books/offers/l1", headers=as_student("s1"))
     assert r.status_code == 200 and r.json()["owner"]["name"] == "Aarav"
-    assert (await client.get("/api/books/offers/nope")).status_code == 404
+    assert (await client.get("/api/books/offers/nope", headers=as_student("s1"))).status_code == 404
 
 
 async def test_catalogue_search(client):
-    titles = [b["title"] for b in (await client.get("/api/books/catalogue", params={"title": "DIARY"})).json()]
+    titles = [b["title"] for b in (await client.get("/api/books/catalogue", params={"title": "DIARY"}, headers=as_student("s1"))).json()]
     assert titles == ["Diary of a Wimpy Kid", "Diary of a Wimpy Kid: Rodrick Rules"]
-    assert (await client.get("/api/books/catalogue", params={"title": "  "})).json() == []
-    assert (await client.get("/api/books/catalogue", params={"title": "%"})).json() == []
+    assert (await client.get("/api/books/catalogue", params={"title": "  "}, headers=as_student("s1"))).json() == []
+    assert (await client.get("/api/books/catalogue", params={"title": "%"}, headers=as_student("s1"))).json() == []
 
 
 async def test_practice_students_only_in_practice_mode(client, monkeypatch):

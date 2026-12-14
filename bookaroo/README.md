@@ -27,8 +27,15 @@ Requires Node 20+, plus a one-time server setup (see
 Books and swaps are saved in whichever database `server/.env` points to. To use
 the local one without editing that file, set `BOOKAROO_DATABASE_URL` first.
 
-**There is no real sign-in yet**, only pretend students (practice mode). Don't put
-this online for real children until that's replaced.
+### Signing in
+
+A parent signs in with Google (the same Google sign-in as Thinkingify), adds a
+child and gives consent. An admin approves the child at `/admin`, and then the
+parent picks who's reading. Children only ever see their own school. Setup is in
+[`server/README.md`](./server/README.md#signing-in).
+
+**Not ready for real families yet:** there's no way to delete a child's data or to
+handle a reported swap, and the privacy wording needs a proper check.
 
 ## How it's built
 
@@ -71,5 +78,5 @@ Independently deployable, per the architecture review:
 3. Add a custom domain such as `bookaroo.thinkingify.com` (DNS in the review).
    TLS is automatic.
 
-The server has to be hosted too, and the site must send `/api` to it. Real
-sign-in and parent consent come first: practice mode must stay off in production.
+The server has to be hosted too, and the site must send `/api` to it. Practice
+mode must stay off in production, and secure cookies on.

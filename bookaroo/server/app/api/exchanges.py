@@ -48,6 +48,9 @@ async def request_exchange(body: RequestIn, db: Db, me: Me):
             Exchange.requested_listing_id == body.requested_listing_id,
         )
     )
+    owner = await db.get(Student, requested.owner_id) if requested else None
+    if owner and (owner.school != me.school or owner.status != "approved"):
+        requested = None  # as far as this student knows, it doesn't exist
     problem = request_problem(requested, offered, me.id, bool(already))
     if problem:
         raise _conflict(problem)
@@ -168,13 +171,13 @@ async def act(exchange_id: str, body: ActionIn, db: Db, me: Me):
 
 
 @router.get("/leaderboard", response_model=list[LeaderboardRowOut])
-async def leaderboard(db: Db, _me: Me):
+async def leaderboard(db: Db, me: Me):
     """Counts finished swaps only. Just listing books doesn't get you on the board."""
     swaps = func.count(Exchange.id)
     rows = await db.execute(
         select(Student, swaps)
         .join(Exchange, or_(Exchange.requester_id == Student.id, Exchange.owner_id == Student.id))
-        .where(Exchange.status == "completed")
+        .where(Exchange.status == "completed", Student.school == me.school, Student.status == "approved")
         .group_by(Student.id)
         .order_by(swaps.desc(), Student.name)
     )

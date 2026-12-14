@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/session/auth.guard';
+import { adminGuard, authGuard, parentGuard } from './core/session/auth.guard';
 
 // Every page in the app is a "route": a web address that points to a screen.
 // Pages we haven't built yet use the friendly Coming Soon page.
@@ -13,11 +13,13 @@ const comingSoon = (path: string, emoji: string, title: string, blurb: string) =
 export const routes: Routes = [
   // The pages you can see before signing in.
   { path: 'sign-in', loadComponent: () => import('./features/auth/sign-in.component') },
-  { path: 'register', loadComponent: () => import('./features/auth/register.component') },
   { path: 'waiting-for-approval', loadComponent: () => import('./features/auth/waiting-approval.component') },
+  // For grown-ups.
+  { path: 'family', canActivate: [parentGuard], loadComponent: () => import('./features/family/family.component') },
+  { path: 'admin', canActivate: [adminGuard], loadComponent: () => import('./features/admin/admin.component') },
   {
     // The frame (menu + activity panel) wraps all the pages inside it.
-    // The guard makes sure only signed-in students get this far.
+    // The guard makes sure only children who are signed in get this far.
     path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell.component'),

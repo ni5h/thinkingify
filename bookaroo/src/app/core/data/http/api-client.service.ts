@@ -1,6 +1,8 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { firstValueFrom, Observable, timeout } from 'rxjs';
+import { SessionService } from '../../session/session.service';
 import { ChangesService } from '../changes.service';
 
 export const CANT_REACH = "Bookaroo can't reach its server right now. Please try again in a moment.";
@@ -14,6 +16,8 @@ export type WriteResult<T> = { ok: true; data: T } | { ok: false; message: strin
 export class ApiClient {
   private readonly http = inject(HttpClient);
   private readonly changes = inject(ChangesService);
+  private readonly session = inject(SessionService);
+  private readonly router = inject(Router);
 
   // True when the last question didn't get a proper answer.
   readonly unreachable = signal(false);
@@ -26,7 +30,13 @@ export class ApiClient {
       this.unreachable.set(false);
       return data;
     } catch (error) {
-      this.unreachable.set(!isNotFound(error));
+      if (this.session.current() && isNotAllowed(error)) {
+        // Signed out somewhere else, or no longer approved. Show the right page.
+        this.session.leave();
+        this.router.navigateByUrl('/family');
+      } else {
+        this.unreachable.set(!isNotFound(error) && !isNotAllowed(error));
+      }
       throw error;
     }
   }
@@ -50,6 +60,10 @@ export class ApiClient {
   private send<T>(request: Observable<T>): Promise<T> {
     return firstValueFrom(request.pipe(timeout(LONGEST_WAIT)));
   }
+}
+
+function isNotAllowed(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && (error.status === 401 || error.status === 403);
 }
 
 export function isNotFound(error: unknown): boolean {

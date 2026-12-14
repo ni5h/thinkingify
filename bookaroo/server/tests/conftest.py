@@ -7,6 +7,8 @@ import sys
 os.environ["BOOKAROO_DATABASE_URL"] = "postgresql+asyncpg://bookaroo:bookaroo@localhost:5432/bookaroo_test"
 os.environ["BOOKAROO_PRACTICE_MODE"] = "true"
 os.environ["BOOKAROO_DB_POOL"] = "false"
+os.environ["BOOKAROO_SECURE_COOKIES"] = "false"
+os.environ["BOOKAROO_ADMIN_EMAILS"] = "boss@example.com"
 
 import httpx  # noqa: E402
 import pytest  # noqa: E402
