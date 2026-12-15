@@ -24,7 +24,7 @@ async def act(client, who, exchange_id, action):
 
 
 async def listing(client, listing_id):
-    return (await client.get(f"/api/books/offers/{listing_id}")).json()
+    return (await client.get(f"/api/books/offers/{listing_id}", headers=as_student("s1"))).json()
 
 
 async def notes(client, who):

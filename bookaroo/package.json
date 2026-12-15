@@ -4,7 +4,7 @@
   "description": "Bookaroo — Neo's book-swap product, an independent Thinkingify app.",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "start": "bash scripts/start.sh",
     "build": "ng build",
     "watch": "ng build --watch --configuration development"
   },

@@ -123,7 +123,7 @@ export class ExchangeCardComponent {
 
   async doIt(action: ExchangeAction): Promise<void> {
     this.asking.set(null);
-    const result = await this.exchanges.act(this.view().exchange.id, this.myId(), action);
+    const result = await this.exchanges.act(this.view().exchange.id, action);
     this.problem.set(result.ok ? '' : result.message);
   }
 }

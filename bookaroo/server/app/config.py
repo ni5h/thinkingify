@@ -11,10 +11,22 @@ class Settings(BaseSettings):
     # accidentally let anyone claim to be anyone. Real sign-in replaces this later.
     practice_mode: bool = False
 
+    # Thinkingify's Google sign-in, so parents have one account for both. This id
+    # is public (it's in the web page), not a secret.
+    google_client_id: str = "631847061926-a9g9rplpf07k17rfeu4n24b0d5dajduc.apps.googleusercontent.com"
+    # Who can approve children and add schools, separated by commas.
+    admin_emails: str = ""
+    # Only send the sign-in cookie over https. Turn off for http://localhost only.
+    secure_cookies: bool = True
+
     cors_origins: str = "http://localhost:4200"
 
     # Tests turn pooling off so each test can use its own event loop.
     db_pool: bool = True
+
+    @property
+    def admin_email_set(self) -> set[str]:
+        return {e.strip().lower() for e in self.admin_emails.split(",") if e.strip()}
 
     @property
     def cors_origins_list(self) -> list[str]:

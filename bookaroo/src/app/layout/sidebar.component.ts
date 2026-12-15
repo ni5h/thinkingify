@@ -54,10 +54,11 @@ export class SidebarComponent {
   // Tells the frame "someone clicked a menu item", so the phone menu can close.
   readonly navigated = output<void>();
 
-  // Goes back to the sign-in page to try being a different student.
+  // Pick someone else: another child in your family, or another pretend student.
   switchStudent(): void {
-    this.session.signOut();
+    const next = this.session.practising() ? '/sign-in' : '/family';
+    this.session.leave();
     this.navigated.emit();
-    this.router.navigateByUrl('/sign-in');
+    this.router.navigateByUrl(next);
   }
 }

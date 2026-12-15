@@ -67,7 +67,7 @@ export default class HomeComponent {
     this.books.listOffers().then((list) => this.offers.set(list));
     this.books.listPopular().then((list) => this.popular.set(list));
     const me = this.session.current();
-    if (me) inject(WishlistRepository).list(me.id).then((wishes) => this.wishOffers.set(wishes.flatMap((w) => w.offers)));
+    if (me) inject(WishlistRepository).list().then((wishes) => this.wishOffers.set(wishes.flatMap((w) => w.offers)));
   }
 
   search(): void {

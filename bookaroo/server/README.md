@@ -26,13 +26,27 @@ poetry run uvicorn app.main:app --port 8100   # http://localhost:8100/docs
 poetry run pytest                              # uses bookaroo_test, never bookaroo_dev
 ```
 
+## Signing in
+
+Parents sign in with Google. Bookaroo checks with Google directly and shares only
+the public Google client id with Thinkingify, never its secrets. Sessions are
+random tokens in an HttpOnly cookie, and only their hashes are stored.
+
+- `BOOKAROO_ADMIN_EMAILS`: who can add schools and approve children.
+- `BOOKAROO_SECURE_COOKIES=false`: only for `http://localhost`. Leave it out anywhere else.
+- In Google Cloud Console, the OAuth client's "Authorized JavaScript origins" must
+  include every address Bookaroo runs on (`http://localhost:4200`, and later the
+  real domain). Otherwise the Google button won't work.
+
+If the words on the consent box change, change `CONSENT_VERSION` in
+`app/api/session.py` too.
+
 ## Practice mode (important)
 
-There is no real sign-in yet. With `BOOKAROO_PRACTICE_MODE=true`, the app says
-which pretend student it is with an `X-Student-Id` header, and the server trusts
-it. That's fine on one computer with pretend data, but it means anyone could
-claim to be anyone. It defaults to **off**, and must stay off anywhere real
-students use Bookaroo, until real sign-in replaces it.
+With `BOOKAROO_PRACTICE_MODE=true`, the app can say which pretend student it is with
+an `X-Student-Id` header, and the server trusts it. It only ever works for pretend
+students at a practice school, never for a real child. It defaults to **off** and
+should stay off in production.
 
 ## Its own schema
 
@@ -48,7 +62,8 @@ this. The engine uses the same pooler-safe asyncpg settings as Thinkingify.
 The `bookaroo` schema now exists in the sweet_pills project. `.env` points at it,
 with the local database kept as a commented-out line. Tests always use the local
 `bookaroo_test` database. Careful: `python -m app.seed` wipes `bookaroo.*`
-wherever `.env` points.
+wherever `.env` points. It refuses to run once real
+parents have signed up.
 
 How it was set up:
 
@@ -82,4 +97,9 @@ computer, but the data now sits in a shared, hosted database.
   simultaneous clicks take turns. The final confirmation moves both books in the
   same transaction. Covered by `tests/test_swaps.py` and `tests/test_me.py`,
   including race tests.
-- Step 3: switch the Angular app's repositories from mock to HTTP.
+- Step 3 (done): the Angular app uses this server for everything. `npm start` in
+  `bookaroo/` runs both.
+- Step 4 (done): parent sign-in, consent, approval, and each school kept separate
+  (`app/accounts.py`, `app/api/session.py`, `app/api/admin.py`,
+  `tests/test_accounts.py`).
+- Next: deleting a child's data, and an admin page for reported swaps.

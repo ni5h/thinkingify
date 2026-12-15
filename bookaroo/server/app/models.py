@@ -8,7 +8,7 @@ alembic/versions, so the database itself refuses anything that breaks them.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, MetaData, String, Text, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, MetaData, String, Text, func
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -26,6 +26,27 @@ class Base(DeclarativeBase):
     metadata = MetaData(schema=SCHEMA)
 
 
+class School(Base):
+    """A school whose students can swap with each other."""
+
+    __tablename__ = "schools"
+
+    name: Mapped[str] = mapped_column(String(120), primary_key=True)
+    is_practice: Mapped[bool] = mapped_column(Boolean, default=False)  # only for pretend students
+
+
+class Parent(Base):
+    """A grown-up who signed in with Google."""
+
+    __tablename__ = "parents"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=new_id)
+    google_sub: Mapped[str] = mapped_column(String(255), unique=True)  # Google's permanent id for them
+    email: Mapped[str] = mapped_column(String(255))
+    name: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class Student(Base):
     """One student at the school."""
 
@@ -33,14 +54,29 @@ class Student(Base):
 
     id: Mapped[str] = mapped_column(String(40), primary_key=True, default=new_id)
     name: Mapped[str] = mapped_column(String(60))
-    school: Mapped[str] = mapped_column(String(120))
+    school: Mapped[str] = mapped_column(ForeignKey(f"{SCHEMA}.schools.name", onupdate="CASCADE"))
     class_name: Mapped[str] = mapped_column(String(10))
     section: Mapped[str] = mapped_column(String(10))
     avatar: Mapped[str] = mapped_column(String(16))
     avatar_colour: Mapped[str | None] = mapped_column(String(16))
     avatar_extra: Mapped[str | None] = mapped_column(String(16))
-    status: Mapped[str] = mapped_column(String(10))  # approved | waiting
+    status: Mapped[str] = mapped_column(String(10))  # approved | waiting | declined
+    # Pretend students have no parent. A real child always has one, and their consent.
+    parent_id: Mapped[str | None] = mapped_column(ForeignKey(f"{SCHEMA}.parents.id"))
+    consent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consent_version: Mapped[str | None] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ParentSession(Base):
+    """One device where a parent is signed in, and which child is using it."""
+
+    __tablename__ = "sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    parent_id: Mapped[str] = mapped_column(ForeignKey(f"{SCHEMA}.parents.id", ondelete="CASCADE"))
+    student_id: Mapped[str | None] = mapped_column(ForeignKey(f"{SCHEMA}.students.id", ondelete="SET NULL"))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Book(Base):

@@ -126,7 +126,7 @@ export default class ProfileComponent {
     effect(() => {
       this.exchanges.changes();
       const me = this.session.current();
-      if (me) untracked(() => this.statsService.load(me.id).then((s) => this.stats.set(s)));
+      if (me) untracked(() => this.statsService.load().then((s) => this.stats.set(s)));
     });
   }
 
@@ -141,13 +141,13 @@ export default class ProfileComponent {
   }
 
   async save(): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    const updated = await this.students.updateAvatar(me.id, { avatar: this.animal(), avatarColour: this.colour(), avatarExtra: this.extra() });
-    if (updated) {
-      this.session.refresh(updated);
+    const result = await this.students.updateAvatar({ avatar: this.animal(), avatarColour: this.colour(), avatarExtra: this.extra() });
+    if (result.ok) {
+      this.session.refresh(result.student);
       this.building.set(false);
       this.message.set('Looking great! Your new avatar is saved. 🎉');
+    } else {
+      this.message.set(result.message);
     }
   }
 }

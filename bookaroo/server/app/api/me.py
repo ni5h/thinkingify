@@ -90,7 +90,7 @@ async def my_wishlist(db: Db, me: Me):
     book_ids = [book.id for _, book in wishes]
     copies = (await db.execute(
         select(Listing, Student).join(Student, Student.id == Listing.owner_id)
-        .where(Listing.book_id.in_(book_ids), (Listing.status == "available") | (Listing.owner_id == me.id))
+        .where(Student.school == me.school, Student.status == "approved", Listing.book_id.in_(book_ids), (Listing.status == "available") | (Listing.owner_id == me.id))
         .order_by(Listing.created_at.desc())
     )).all()
     views = []

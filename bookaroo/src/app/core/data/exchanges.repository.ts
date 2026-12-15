@@ -9,9 +9,9 @@ export abstract class ExchangesRepository {
   // Goes up by one every time anything changes, so screens know to look again.
   abstract readonly changes: Signal<number>;
 
-  abstract listForStudent(studentId: string): Promise<ExchangeView[]>;
-  abstract request(requestedListingId: string, offeredListingId: string, requesterId: string): Promise<ExchangeResult>;
-  abstract act(exchangeId: string, studentId: string, action: ExchangeAction): Promise<ExchangeResult>;
-  abstract notifications(studentId: string): Promise<BookarooNotification[]>;
+  abstract listMine(): Promise<ExchangeView[]>;
+  abstract request(requestedListingId: string, offeredListingId: string): Promise<ExchangeResult>;
+  abstract act(exchangeId: string, action: ExchangeAction): Promise<ExchangeResult>;
+  abstract notifications(): Promise<BookarooNotification[]>;
   abstract leaderboard(): Promise<LeaderboardRow[]>;
 }

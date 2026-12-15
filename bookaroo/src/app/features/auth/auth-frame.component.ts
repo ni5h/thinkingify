@@ -1,13 +1,10 @@
 import { Component } from '@angular/core';
-import { PracticeBannerComponent } from '../../layout/practice-banner.component';
 
-// The white card with the Bookaroo logo that all the sign-in pages share.
+// The white card with the Bookaroo logo that the sign-in and family pages share.
 @Component({
   selector: 'app-auth-frame',
   standalone: true,
-  imports: [PracticeBannerComponent],
   template: `
-    <app-practice-banner />
     <main class="mx-auto w-full max-w-md animate-slideUp px-4 py-10">
       <div class="mb-6 text-center">
         <div class="text-4xl" aria-hidden="true">📚</div>

@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { BooksRepository } from '../../core/data/books.repository';
 import { ExchangesRepository } from '../../core/data/exchanges.repository';
 import { BookOnOffer } from '../../core/models/book.model';
-import { SessionService } from '../../core/session/session.service';
 import { BookCoverComponent } from '../../shared/book-cover.component';
 
 // Asking for a swap, step by step: pick your book, check it, send it.
@@ -74,7 +73,6 @@ import { BookCoverComponent } from '../../shared/book-cover.component';
 export class RequestExchangeComponent {
   private readonly books = inject(BooksRepository);
   private readonly exchanges = inject(ExchangesRepository);
-  private readonly session = inject(SessionService);
 
   readonly offer = input.required<BookOnOffer>();
 
@@ -84,9 +82,7 @@ export class RequestExchangeComponent {
   readonly problem = signal('');
 
   async start(): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    const mine = await this.books.listMine(me.id);
+    const mine = await this.books.listMine();
     this.myBooks.set(mine.filter((o) => o.listing.status === 'available'));
     this.step.set('choose');
   }
@@ -98,10 +94,9 @@ export class RequestExchangeComponent {
   }
 
   async send(): Promise<void> {
-    const me = this.session.current();
     const offered = this.offered();
-    if (!me || !offered) return;
-    const result = await this.exchanges.request(this.offer().listing.id, offered.listing.id, me.id);
+    if (!offered) return;
+    const result = await this.exchanges.request(this.offer().listing.id, offered.listing.id);
     if (result.ok) {
       this.step.set('sent');
     } else {

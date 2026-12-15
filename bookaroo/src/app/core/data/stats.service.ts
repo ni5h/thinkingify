@@ -4,18 +4,18 @@ import { BooksRepository } from './books.repository';
 import { ExchangesRepository } from './exchanges.repository';
 import { WishlistRepository } from './wishlist.repository';
 
-// Counts up a student's books, swaps and wishes for their profile and badges.
+// Counts up the signed-in student's books, swaps and wishes for their profile and badges.
 @Injectable({ providedIn: 'root' })
 export class StatsService {
   private readonly books = inject(BooksRepository);
   private readonly exchanges = inject(ExchangesRepository);
   private readonly wishlist = inject(WishlistRepository);
 
-  async load(studentId: string): Promise<Stats> {
+  async load(): Promise<Stats> {
     const [mine, swaps, wishes] = await Promise.all([
-      this.books.listMine(studentId),
-      this.exchanges.listForStudent(studentId),
-      this.wishlist.list(studentId),
+      this.books.listMine(),
+      this.exchanges.listMine(),
+      this.wishlist.list(),
     ]);
     return {
       listed: mine.filter((o) => o.listing.status !== 'unlisted' && !o.listing.receivedInExchange).length,

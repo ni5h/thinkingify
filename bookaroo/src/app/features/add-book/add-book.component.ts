@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BooksRepository } from '../../core/data/books.repository';
 import { Book } from '../../core/models/book.model';
-import { SessionService } from '../../core/session/session.service';
 import { BookCoverComponent } from '../../shared/book-cover.component';
 
 // Adding a book is simple on purpose: type the title, pick the right one, done.
@@ -50,7 +49,7 @@ import { BookCoverComponent } from '../../shared/book-cover.component';
         <button
           type="button"
           class="mt-5 rounded-xl bg-moss px-6 py-3 font-medium text-white shadow-sm transition hover:bg-moss-dark disabled:opacity-50"
-          [disabled]="!chosen()"
+          [disabled]="!chosen() || adding()"
           (click)="add()">
           Add Book
         </button>
@@ -60,13 +59,13 @@ import { BookCoverComponent } from '../../shared/book-cover.component';
 })
 export default class AddBookComponent {
   private readonly books = inject(BooksRepository);
-  private readonly session = inject(SessionService);
 
   readonly title = signal('');
   readonly results = signal<Book[]>([]);
   readonly chosen = signal<Book | null>(null);
   readonly message = signal('');
   readonly added = signal(false);
+  readonly adding = signal(false); // true while the server is saving it
 
   async search(): Promise<void> {
     this.chosen.set(null);
@@ -90,19 +89,20 @@ export default class AddBookComponent {
 
   async add(): Promise<void> {
     const book = this.chosen();
-    const me = this.session.current();
-    if (!book || !me) return;
+    if (!book || this.adding()) return;
 
-    const result = await this.books.addToShelf(book.id, me.id);
+    this.adding.set(true);
+    const result = await this.books.addToShelf(book.id);
+    this.adding.set(false);
     if (result.ok) {
-      this.message.set(`${book.title} is now up for a swap! (Practice mode: it disappears when you refresh.)`);
+      this.message.set(`${book.title} is now up for a swap!`);
       this.added.set(true);
       this.results.set([]);
       this.chosen.set(null);
       this.title.set('');
     } else {
       this.added.set(false);
-      this.message.set(result.reason === 'duplicate' ? "You've already added this book." : "We couldn't find that book. Please try again!");
+      this.message.set(result.message);
     }
   }
 }

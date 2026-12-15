@@ -9,5 +9,9 @@ export interface Student {
   avatar: string;    // the animal in their avatar
   avatarColour?: string; // the circle behind the animal
   avatarExtra?: string;  // the little extra in the corner, like 👑
-  status: 'approved' | 'waiting'; // has the school said yes yet?
+  status: 'approved' | 'waiting' | 'declined'; // have they been allowed in yet?
 }
+
+// What you can see about OTHER students. Their school and whether they've been
+// approved stay private.
+export type PublicStudent = Omit<Student, 'school' | 'status'>;

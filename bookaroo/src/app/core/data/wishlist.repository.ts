@@ -8,8 +8,8 @@ export abstract class WishlistRepository {
   // Goes up by one every time anything changes, so screens know to look again.
   abstract readonly changes: Signal<number>;
 
-  abstract list(studentId: string): Promise<WishView[]>;
-  abstract has(studentId: string, bookId: string): Promise<boolean>;
-  abstract add(studentId: string, bookId: string): Promise<WishlistResult>;
-  abstract remove(studentId: string, bookId: string): Promise<void>;
+  abstract list(): Promise<WishView[]>;
+  abstract has(bookId: string): Promise<boolean>;
+  abstract add(bookId: string): Promise<WishlistResult>;
+  abstract remove(bookId: string): Promise<WishlistResult>;
 }

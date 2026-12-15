@@ -22,7 +22,7 @@ async def test_me(client):
 async def test_add_a_book(client):
     r = await client.post("/api/me/books", headers=as_student(AARAV), json={"bookId": CHAMBER})
     assert r.status_code == 201 and r.json()["listing"]["status"] == "available"
-    offers = (await client.get("/api/books/offers")).json()
+    offers = (await client.get("/api/books/offers", headers=as_student("s1"))).json()
     assert offers[0]["book"]["id"] == CHAMBER  # newest first
     dup = await client.post("/api/me/books", headers=as_student(AARAV), json={"bookId": CHAMBER})
     assert dup.status_code == 409 and dup.json()["detail"] == "You've already added this book."
@@ -75,7 +75,7 @@ async def test_avatar(client):
     good = {"avatar": "🐼", "avatarColour": "#EBDDFB", "avatarExtra": "👑"}
     r = await client.patch("/api/me/avatar", headers=as_student(AARAV), json=good)
     assert r.status_code == 200 and (r.json()["avatar"], r.json()["avatarExtra"]) == ("🐼", "👑")
-    offer = (await client.get("/api/books/offers/l1")).json()
+    offer = (await client.get("/api/books/offers/l1", headers=as_student("s1"))).json()
     assert offer["owner"]["avatar"] == "🐼" and offer["owner"]["avatarColour"] == "#EBDDFB"
 
     for bad in ({**good, "avatar": "💀"}, {**good, "avatarColour": "#000000"}, {**good, "avatarExtra": "<script>"}):

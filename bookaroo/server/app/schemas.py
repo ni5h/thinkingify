@@ -2,9 +2,9 @@
 Angular app's models (bookId, className, ...)."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
 
@@ -120,3 +120,58 @@ class AvatarIn(Out):
     avatar: str = Field(max_length=16)
     avatar_colour: str = Field(max_length=16)
     avatar_extra: str = Field(default="", max_length=16)
+
+
+# --- Parents, children and approval ---
+
+def _words(longest: int):
+    return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=longest)]
+
+
+class GoogleIn(Out):
+    id_token: str = Field(max_length=8192)
+
+
+class PickChildIn(Out):
+    student_id: str | None = Field(max_length=40)
+
+
+class AddChildIn(Out):
+    name: _words(30)
+    school: _words(120)
+    class_name: _words(10)
+    section: _words(10)
+    consent: bool
+
+
+class AddSchoolIn(Out):
+    name: _words(120)
+
+
+class SetChildStatusIn(Out):
+    status: Literal["approved", "waiting", "declined"]
+
+
+class ParentOut(Out):
+    name: str
+    email: str
+    is_admin: bool
+
+
+class SessionOut(Out):
+    practice_mode: bool
+    google_client_id: str
+    parent: ParentOut | None = None
+    children: list[StudentOut] = []
+    student: StudentOut | None = None
+
+
+class AdminChildOut(Out):
+    child: StudentOut
+    parent_name: str
+    parent_email: str
+
+
+class AdminOut(Out):
+    schools: list[str]
+    children: list[AdminChildOut]

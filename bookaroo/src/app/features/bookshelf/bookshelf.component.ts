@@ -61,7 +61,7 @@ export default class BookshelfComponent {
     effect(() => {
       this.exchanges.changes();
       const me = this.session.current();
-      if (me) untracked(() => this.books.listMine(me.id).then((list) => this.mine.set(list)));
+      if (me) untracked(() => this.books.listMine().then((list) => this.mine.set(list)));
     });
   }
 
@@ -71,9 +71,7 @@ export default class BookshelfComponent {
   }
 
   async toggle({ listing }: BookOnOffer): Promise<void> {
-    const me = this.session.current();
-    if (!me) return;
-    const result = await this.books.setListed(listing.id, me.id, listing.status !== 'available');
+    const result = await this.books.setListed(listing.id, listing.status !== 'available');
     this.problem.set(result.ok ? '' : result.message);
   }
 }

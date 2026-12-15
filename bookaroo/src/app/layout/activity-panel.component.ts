@@ -98,10 +98,10 @@ export class ActivityPanelComponent {
       const me = this.session.current();
       if (!me) return;
       untracked(() => {
-        this.exchanges.listForStudent(me.id).then((list) => this.views.set([...list]));
-        this.exchanges.notifications(me.id).then((list) => this.notes.set([...list]));
+        this.exchanges.listMine().then((list) => this.views.set([...list]));
+        this.exchanges.notifications().then((list) => this.notes.set([...list]));
         this.exchanges.leaderboard().then((list) => this.leaders.set(list));
-        this.stats.load(me.id).then((s) => this.earned.set(BADGES.filter((b) => b.earned(s))));
+        this.stats.load().then((s) => this.earned.set(BADGES.filter((b) => b.earned(s))));
       });
     });
   }
