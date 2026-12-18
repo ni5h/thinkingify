@@ -1,0 +1,9 @@
+node_modules
+dist
+.angular
+out-tsc
+*.log
+server/.venv
+server/.env
+server/.pytest_cache
+**/__pycache__

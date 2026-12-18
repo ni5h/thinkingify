@@ -36,3 +36,25 @@ services:
         value: claude-haiku-4-5-20251001
       - key: CORS_ORIGINS
         value: https://thinkingify.com
+
+  # Bookaroo: one service for the app and its /api, on its own `bookaroo` schema.
+  - type: web
+    name: bookaroo
+    runtime: docker
+    dockerfilePath: ./bookaroo/Dockerfile
+    dockerContext: ./bookaroo
+    plan: free
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - bookaroo/**
+    envVars:
+      - key: BOOKAROO_DATABASE_URL
+        sync: false
+      - key: BOOKAROO_ADMIN_EMAILS
+        sync: false
+      # Real children use this site: the pretend-student shortcut stays off.
+      - key: BOOKAROO_PRACTICE_MODE
+        value: "false"
+      - key: BOOKAROO_SECURE_COOKIES
+        value: "true"

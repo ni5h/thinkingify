@@ -68,15 +68,18 @@ Neo is the product designer; Claude is the builder. Neo describes a change in
 plain words ("each book should show Available or Swapped"), and Claude Code
 implements it in this repo. The workbook teaches Neo how to frame those asks.
 
-## Deploy later (grown-up, not needed yet)
+## Deploy (grown-up)
 
-Independently deployable, per the architecture review:
+Bookaroo runs on Render as one service, `bookaroo` in the repo's `render.yaml`.
+`bookaroo/Dockerfile` builds the app, and the server hands out its pages as well
+as `/api`, so both share one address and the sign-in cookie just works.
 
-1. Build: `npm run build` → static files in `dist/bookaroo`.
-2. Create a **Cloudflare Pages** project (build command `npm run build`, output
-   `dist/bookaroo`), or split `bookaroo/` into its own repo first.
-3. Add a custom domain such as `bookaroo.thinkingify.com` (DNS in the review).
-   TLS is automatic.
-
-The server has to be hosted too, and the site must send `/api` to it. Practice
-mode must stay off in production, and secure cookies on.
+- Set `BOOKAROO_DATABASE_URL` (the Supabase pooler address, as in `server/.env`)
+  and `BOOKAROO_ADMIN_EMAILS` in Render. Never put them in git.
+- Each start applies any new database changes (`alembic upgrade head`, the
+  `bookaroo` schema only). The seed never runs there: it wipes the tables.
+- Practice mode is off and secure cookies are on. Keep it that way.
+- Add the site's address (for example `https://bookaroo.onrender.com`, later
+  `https://bookaroo.thinkingify.com`) to the Google OAuth client's
+  "Authorized JavaScript origins", or the sign-in button won't appear.
+- The free plan sleeps when idle, so the first visit can take about a minute.
