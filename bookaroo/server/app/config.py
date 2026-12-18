@@ -21,6 +21,10 @@ class Settings(BaseSettings):
 
     cors_origins: str = "http://localhost:4200"
 
+    # Folder holding the built app. When set (as in the Docker image), the server
+    # hands out the app's pages too, so the app and /api share one address.
+    static_dir: str = ""
+
     # Tests turn pooling off so each test can use its own event loop.
     db_pool: bool = True
 
