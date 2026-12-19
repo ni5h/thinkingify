@@ -21,16 +21,18 @@ import { APP_CONFIG } from '../../../core/config';
         <p class="text-amber text-sm mt-4">{{ error() }}</p>
       }
 
-      <div class="mt-6 pt-6 border-t border-cloud">
-        <button
-          type="button"
-          (click)="handleDevLogin()"
-          [disabled]="signingIn()"
-          class="rounded-xl border border-cloud bg-paper px-5 py-2.5 text-sm font-medium text-ink hover:border-moss hover:bg-cloud/60 transition-colors disabled:opacity-60"
-        >
-          Continue as nish (dev)
-        </button>
-      </div>
+      @if (showDevLogin) {
+        <div class="mt-6 pt-6 border-t border-cloud">
+          <button
+            type="button"
+            (click)="handleDevLogin()"
+            [disabled]="signingIn()"
+            class="rounded-xl border border-cloud bg-paper px-5 py-2.5 text-sm font-medium text-ink hover:border-moss hover:bg-cloud/60 transition-colors disabled:opacity-60"
+          >
+            Continue as nish (dev)
+          </button>
+        </div>
+      }
 
       @if (signingIn()) {
         <div class="absolute inset-0 rounded-2xl bg-white/90 flex items-center justify-center p-8">
@@ -41,6 +43,7 @@ import { APP_CONFIG } from '../../../core/config';
   `,
 })
 export default class StudioLoginComponent implements AfterViewInit {
+  protected readonly showDevLogin = APP_CONFIG.devLogin;
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
