@@ -7,6 +7,7 @@ import {
   ChapterDraft,
   Concept,
   ConceptDraft,
+  ConceptReview,
   CurriculumStatus,
   Item,
   ItemDraft,
@@ -138,6 +139,12 @@ export class CurriculumService {
   // --- chapter-level content review + bulk publish ---
   async getChapterContent(chapterId: string): Promise<ChapterContent> {
     return firstValueFrom(this.http.get<ChapterContent>(`${this.base}/chapters/${chapterId}/content`));
+  }
+  async getChapterReview(chapterId: string): Promise<ConceptReview[]> {
+    return firstValueFrom(this.http.get<ConceptReview[]>(`${this.base}/chapters/${chapterId}/review`));
+  }
+  async transitionAsset(id: string, action: string): Promise<void> {
+    await firstValueFrom(this.http.post(`${this.base}/assets/${id}/${action}`, {}));
   }
   async publishChapter(chapterId: string): Promise<PublishResult> {
     const r = await firstValueFrom(this.http.post<PublishResult>(`${this.base}/chapters/${chapterId}/publish`, {}));

@@ -19,6 +19,7 @@ from app.schemas.curriculum import (
     ChapterUpdate,
     ConceptCreate,
     ConceptOut,
+    ConceptReviewOut,
     ConceptUpdate,
     ItemCreate,
     ItemOut,
@@ -87,6 +88,12 @@ async def update_chapter(chapter_id: uuid.UUID, body: ChapterUpdate, db: Db):
 async def chapter_content(chapter_id: uuid.UUID, db: Db):
     await _or_404(await svc.get_chapter(db, chapter_id), "Chapter")
     return await svc.chapter_content_summary(db, chapter_id)
+
+
+@router.get("/chapters/{chapter_id}/review", response_model=list[ConceptReviewOut])
+async def chapter_review(chapter_id: uuid.UUID, db: Db):
+    await _or_404(await svc.get_chapter(db, chapter_id), "Chapter")
+    return await svc.chapter_review(db, chapter_id)
 
 
 @router.post("/chapters/{chapter_id}/publish", response_model=PublishResultOut)

@@ -1,8 +1,6 @@
 import uuid
 from unittest.mock import AsyncMock, patch
 
-import pytest
-from fastapi import HTTPException
 
 from app.schemas.content import ContentCreate
 from app.schemas.topic import TopicCreate

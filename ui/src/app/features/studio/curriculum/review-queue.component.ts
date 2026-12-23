@@ -25,10 +25,10 @@ import { CurriculumStatus, ITEM_KIND_LABELS, STATUS_LABELS } from '../../../core
           <div class="flex flex-wrap gap-2 mt-3">
             <a [routerLink]="['/studio/curriculum/items', item.id, 'edit']" class="rounded-lg bg-cloud px-3 py-1.5 text-sm font-medium text-ink hover:bg-cloud-soft transition-colors">Open</a>
             @if (item.status === 'draft') {
-              <button type="button" (click)="act(item.id, 'submit-for-review')" class="rounded-lg bg-moss/10 px-3 py-1.5 text-sm font-medium text-moss-dark hover:bg-moss/20 transition-colors">Submit for review</button>
+              <button type="button" (click)="act(item.id, 'submit-for-review')" class="rounded-lg bg-moss/10 px-3 py-1.5 text-sm font-medium text-moss-dark hover:bg-moss/20 transition-colors">Approve</button>
             }
             @if (item.status === 'reviewed') {
-              <button type="button" (click)="act(item.id, 'accept')" class="rounded-lg bg-moss/10 px-3 py-1.5 text-sm font-medium text-moss-dark hover:bg-moss/20 transition-colors">Accept (go live)</button>
+              <button type="button" (click)="act(item.id, 'accept')" class="rounded-lg bg-moss/10 px-3 py-1.5 text-sm font-medium text-moss-dark hover:bg-moss/20 transition-colors">Publish</button>
               <button type="button" (click)="act(item.id, 'back-to-draft')" class="rounded-lg px-3 py-1.5 text-sm font-medium text-muted hover:bg-cloud/60 hover:text-ink transition-colors">Back to draft</button>
             }
           </div>

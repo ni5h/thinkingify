@@ -1,5 +1,5 @@
 export type CurriculumStatus = 'draft' | 'reviewed' | 'live' | 'retired';
-export type AssetKind = 'audio' | 'script' | 'visual';
+export type AssetKind = 'audio' | 'script' | 'visual' | 'card' | 'recap';
 export type ItemKind = 'recall' | 'apply' | 'explain' | 'spot_the_mistake' | 'puzzle';
 
 export interface Subject {
@@ -39,7 +39,9 @@ export interface Item {
   kind: ItemKind;
   difficulty: number;
   body: string;
+  options?: string[] | null;
   answer_key: string | null;
+  hint?: string | null;
   status: CurriculumStatus;
   updated_at: string;
 }
@@ -89,7 +91,7 @@ export const ITEM_KIND_LABELS: Record<ItemKind, string> = {
 
 export const STATUS_LABELS: Record<CurriculumStatus, string> = {
   draft: 'Draft',
-  reviewed: 'Reviewed',
+  reviewed: 'Approved',
   live: 'Live',
   retired: 'Retired',
 };
@@ -108,8 +110,38 @@ export interface ChapterContent {
   concepts: ConceptContent[];
   item_totals: StatusCounts;
   asset_totals: StatusCounts;
-  publishable_count: number;
+  publishable_count: number; // approved, ready to go live
+  draft_count: number; // still needs approval
   live_count: number;
+}
+
+// `data` on a card or recap asset; every field is model-written, so none is certain.
+export interface AssetData {
+  title?: string;
+  text?: string;
+  visual_brief?: string;
+  visual_svg?: string | null;
+  audio_script?: string;
+  think?: { q?: string; options?: string[]; answer_index?: number; why?: string };
+  lines?: string[];
+  remember?: string;
+}
+
+export interface Asset {
+  id: string;
+  concept_id: string;
+  kind: AssetKind;
+  body: string | null;
+  url: string | null;
+  data: AssetData | null;
+  status: CurriculumStatus;
+}
+
+export interface ConceptReview {
+  concept_id: string;
+  title: string;
+  assets: Asset[];
+  items: Item[];
 }
 
 export interface PublishResult {

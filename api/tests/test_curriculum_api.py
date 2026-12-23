@@ -74,39 +74,84 @@ def _make_chapter_with_content(client, admin_user):
     return ch, con
 
 
-def test_chapter_content_summary_counts_drafts(client, admin_user):
+def _approve_all(client, admin_user, chapter_id):
+    a = _auth(admin_user)
+    for concept in client.get(f"/api/v1/admin/curriculum/chapters/{chapter_id}/review", headers=a).json():
+        for kind in ("items", "assets"):
+            for row in concept[kind]:
+                r = client.post(f"/api/v1/admin/curriculum/{kind}/{row['id']}/submit-for-review", headers=a)
+                assert r.status_code == 200
+
+
+def test_chapter_content_summary_separates_drafts_from_approved(client, admin_user):
     ch, con = _make_chapter_with_content(client, admin_user)
-    summary = client.get(f"/api/v1/admin/curriculum/chapters/{ch['id']}/content", headers=_auth(admin_user)).json()
+    url = f"/api/v1/admin/curriculum/chapters/{ch['id']}/content"
+    summary = client.get(url, headers=_auth(admin_user)).json()
     assert summary["item_totals"]["draft"] == 2
     assert summary["asset_totals"]["draft"] == 2
-    assert summary["publishable_count"] == 4
+    assert summary["draft_count"] == 4
+    assert summary["publishable_count"] == 0
     assert summary["live_count"] == 0
     assert summary["concepts"][0]["concept_id"] == con["id"]
 
+    _approve_all(client, admin_user, ch["id"])
+    summary = client.get(url, headers=_auth(admin_user)).json()
+    assert summary["draft_count"] == 0
+    assert summary["publishable_count"] == 4
 
-def test_publish_chapter_takes_items_and_assets_live(client, admin_user, learner_user):
+
+def test_publish_chapter_never_publishes_drafts(client, admin_user, learner_user):
     ch, con = _make_chapter_with_content(client, admin_user)
-    # One item is already at "reviewed" — publish must take that live too.
-    first_item = client.get("/api/v1/admin/curriculum/items", params={"concept_id": con["id"]}, headers=_auth(admin_user)).json()[0]
-    client.post(f"/api/v1/admin/curriculum/items/{first_item['id']}/submit-for-review", headers=_auth(admin_user))
+    publish = f"/api/v1/admin/curriculum/chapters/{ch['id']}/publish"
+    assert client.post(publish, headers=_auth(admin_user)).json() == {"items": 0, "assets": 0}
 
+    # Approve one question: only that one goes live.
+    items = client.get("/api/v1/admin/curriculum/items", params={"concept_id": con["id"]}, headers=_auth(admin_user)).json()
+    client.post(f"/api/v1/admin/curriculum/items/{items[0]['id']}/submit-for-review", headers=_auth(admin_user))
+    assert client.post(publish, headers=_auth(admin_user)).json() == {"items": 1, "assets": 0}
+
+    live = client.get(f"/api/v1/curriculum/concepts/{con['id']}/items", headers=_auth(learner_user)).json()
+    assert [i["id"] for i in live] == [items[0]["id"]]
+    assert client.get(f"/api/v1/curriculum/concepts/{con['id']}/assets", headers=_auth(learner_user)).json() == []
+
+
+def test_publish_chapter_takes_approved_items_and_assets_live(client, admin_user, learner_user):
+    ch, con = _make_chapter_with_content(client, admin_user)
+    _approve_all(client, admin_user, ch["id"])
     result = client.post(f"/api/v1/admin/curriculum/chapters/{ch['id']}/publish", headers=_auth(admin_user))
     assert result.status_code == 200
     assert result.json() == {"items": 2, "assets": 2}
 
-    # Learner now sees live content (previously hidden).
     live_items = client.get(f"/api/v1/curriculum/concepts/{con['id']}/items", headers=_auth(learner_user)).json()
     live_assets = client.get(f"/api/v1/curriculum/concepts/{con['id']}/assets", headers=_auth(learner_user)).json()
     assert len(live_items) == 2
     assert len(live_assets) == 2
 
-    # Publishing again is a no-op (nothing left in draft/reviewed).
+    # Publishing again is a no-op (nothing approved is left waiting).
     again = client.post(f"/api/v1/admin/curriculum/chapters/{ch['id']}/publish", headers=_auth(admin_user)).json()
     assert again == {"items": 0, "assets": 0}
 
 
+def test_chapter_review_lists_waiting_content_only(client, admin_user, learner_user):
+    ch, con = _make_chapter_with_content(client, admin_user)
+    url = f"/api/v1/admin/curriculum/chapters/{ch['id']}/review"
+    assert client.get(url, headers=_auth(learner_user)).status_code == 403
+
+    [concept] = client.get(url, headers=_auth(admin_user)).json()
+    assert concept["concept_id"] == con["id"]
+    assert {i["body"] for i in concept["items"]} == {"q1", "q2"}
+    assert {i["answer_key"] for i in concept["items"]} == {"x"}
+    assert {x["kind"] for x in concept["assets"]} == {"card", "recap"}
+
+    _approve_all(client, admin_user, ch["id"])
+    client.post(f"/api/v1/admin/curriculum/chapters/{ch['id']}/publish", headers=_auth(admin_user))
+    [concept] = client.get(url, headers=_auth(admin_user)).json()
+    assert concept["items"] == [] and concept["assets"] == []
+
+
 def test_retire_chapter_unpublishes_live(client, admin_user, learner_user):
     ch, con = _make_chapter_with_content(client, admin_user)
+    _approve_all(client, admin_user, ch["id"])
     client.post(f"/api/v1/admin/curriculum/chapters/{ch['id']}/publish", headers=_auth(admin_user))
     result = client.post(f"/api/v1/admin/curriculum/chapters/{ch['id']}/retire", headers=_auth(admin_user)).json()
     assert result == {"items": 2, "assets": 2}
