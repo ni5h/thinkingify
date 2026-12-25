@@ -1,5 +1,14 @@
 # Thinkingify Class 4 Pilot: Claude Code briefs
 
+> **Updated 2026-12-23.** The current plan is the "Thinkingify pilot spec" doc dated 2026-12-19, which
+> replaces this file where the two differ. Build order: content studio, family accounts, daily session,
+> warm-up games, safety, Bookaroo. Two rules to know:
+>
+> - **Book text:** Claude's API may read scanned pages to split chapters and find key ideas. Cards and
+>   questions are written only from the approved idea list, never from book text. Scans stay in private
+>   storage and are never committed (this repo is public) or shown to children.
+> - **Publishing:** a person approves each card and question before it can go live.
+
 Put this file at `docs/pilot/PILOT-BRIEFS.md` in the repo (and the spec doc's export next to it as `docs/pilot/SPEC.md`). Work one phase at a time. Each phase is its own branch and PR (`feature/pilot-phase-N-...`), merged before the next starts.
 
 ## Read first (applies to every phase)

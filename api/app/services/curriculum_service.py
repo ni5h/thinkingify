@@ -353,7 +353,8 @@ async def list_live_assets(db: AsyncSession, concept_id: uuid.UUID) -> list[Asse
 
 # --- Chapter-level content review + bulk publish ---
 
-_PUBLISHABLE = (CurriculumStatus.draft, CurriculumStatus.reviewed)
+# Only content a person has approved can be published; drafts never are.
+_PUBLISHABLE = (CurriculumStatus.reviewed,)
 
 
 def _empty_counts() -> dict[str, int]:
@@ -401,8 +402,32 @@ async def chapter_content_summary(db: AsyncSession, chapter_id: uuid.UUID) -> di
         "item_totals": item_totals,
         "asset_totals": asset_totals,
         "publishable_count": publishable,
+        "draft_count": item_totals["draft"] + asset_totals["draft"],
         "live_count": item_totals["live"] + asset_totals["live"],
     }
+
+
+async def chapter_review(db: AsyncSession, chapter_id: uuid.UUID) -> list[dict]:
+    """Everything in the chapter still on its way to children (draft or
+    approved), in full and in card order, so a person can read it and decide."""
+    concepts = await list_concepts(db, chapter_id)
+    waiting = (CurriculumStatus.draft, CurriculumStatus.reviewed)
+    out = {
+        c.id: {"concept_id": c.id, "title": c.title, "assets": [], "items": []}
+        for c in sorted(concepts, key=lambda x: x.order_index)
+    }
+    for key, model, order in (
+        ("assets", Asset, (Asset.order_index, Asset.created_at, Asset.id)),
+        ("items", Item, (Item.difficulty, Item.created_at, Item.id)),
+    ):
+        rows = await db.execute(
+            select(model)
+            .where(model.concept_id.in_(out), model.deleted_at.is_(None), model.status.in_(waiting))
+            .order_by(*order)
+        )
+        for row in rows.scalars():
+            out[row.concept_id][key].append(row)
+    return list(out.values())
 
 
 async def _bulk_set_status(
@@ -428,9 +453,8 @@ async def _bulk_set_status(
 
 
 async def publish_chapter(db: AsyncSession, chapter_id: uuid.UUID) -> dict:
-    """Promote every draft/reviewed item and asset under the chapter straight to
-    live. For a single trusted admin accepting a whole generated chapter — skips
-    the per-item reviewed step on purpose."""
+    """Take the chapter's approved (reviewed) items and assets live. Drafts stay
+    drafts: nothing reaches a child until a person has approved it."""
     return await _bulk_set_status(db, chapter_id, _PUBLISHABLE, CurriculumStatus.live)
 
 

@@ -4,7 +4,11 @@
 
 Direction: CBSE Class 4 Maths + EVS, original concept map, olympiad-style "Crack it" track, parent-first onboarding.
 Spec and phase briefs: `docs/pilot/SPEC.md` and `docs/pilot/PILOT-BRIEFS.md`. Work one phase at a time, on its own branch.
-Private reference material (textbook scans, olympiad banks) is never committed or sent to models.
+Both open with a 2026-12-23 note on what the newer spec changes; that note wins.
+Private reference material (textbook scans, olympiad banks) is never committed or shown to children. Models may read
+scans only to split chapters and find key ideas; cards and questions are written from the approved idea list alone.
+Publishing a chapter (`/studio/curriculum/chapters/:id/publish`) takes only approved (`reviewed`) content live.
+`.github/workflows/checks.yml` runs every test and build on pull requests.
 No leaderboards, streaks, points, ranks or countdown pressure anywhere.
 
 ### Phase 0 — Tidy & new look (shipped 2026-10-11, frontend only)

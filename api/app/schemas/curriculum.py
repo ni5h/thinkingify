@@ -264,8 +264,16 @@ class ChapterContentOut(BaseModel):
     concepts: list[ConceptContentOut]
     item_totals: dict[str, int]
     asset_totals: dict[str, int]
-    publishable_count: int  # draft + reviewed, items + assets
+    publishable_count: int  # approved (reviewed), items + assets
+    draft_count: int  # still needs a person to approve it
     live_count: int
+
+
+class ConceptReviewOut(BaseModel):
+    concept_id: uuid.UUID
+    title: str
+    assets: list[AssetOut]
+    items: list[ItemOut]
 
 
 class PublishResultOut(BaseModel):

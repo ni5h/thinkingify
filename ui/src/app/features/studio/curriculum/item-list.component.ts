@@ -104,8 +104,8 @@ export default class ItemListComponent implements OnInit {
 
   actionsFor(status: CurriculumStatus): { key: string; label: string }[] {
     switch (status) {
-      case 'draft': return [{ key: 'submit-for-review', label: 'Submit for review' }];
-      case 'reviewed': return [{ key: 'accept', label: 'Accept (go live)' }, { key: 'back-to-draft', label: 'Back to draft' }];
+      case 'draft': return [{ key: 'submit-for-review', label: 'Approve' }];
+      case 'reviewed': return [{ key: 'accept', label: 'Publish' }, { key: 'back-to-draft', label: 'Back to draft' }];
       case 'live': return [{ key: 'retire', label: 'Retire' }];
       case 'retired': return [{ key: 'restore', label: 'Restore' }];
     }
